@@ -5,6 +5,13 @@
 <title>BlueLine Plumbing – Fast, honest plumbing repairs</title>
 <meta name="claude:search" content="A one-page website for a local plumbing business, BlueLine Plumbing. Royal blue and soft lavender design with a lavender call button. Covers AC and water purifier service, a service and refill reminder tool, a customer review form, and a share-your-location section that sends details by WhatsApp or SMS, services, how it works, customer reviews, a quote form and a sticky call bar on phones. Placeholder text to be replaced.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e2a78">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BlueLine">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap">
 <style>
 :root{
@@ -178,6 +185,32 @@ footer{background:var(--tile-light),var(--navy);color:#cfd3f3;padding:42px 0 110
   .callbar a{flex:1;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){.drop{animation:none}.btn,.card{transition:none}html{scroll-behavior:auto}}
+
+/* phones and small screens */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+img,svg{max-width:100%}
+.btn,.mini,button,select,input{touch-action:manipulation}
+@media (max-width:820px){
+  section{padding:60px 0}
+  .bar{padding:14px 18px}
+  .hero{padding-top:20px}
+  .actions .btn{flex:1 1 100%;justify-content:center}
+  .float{left:2%;bottom:2%}
+  .panel{padding:22px}
+}
+@media (max-width:480px){
+  .wrap{padding:0 16px}
+  .row2{grid-template-columns:1fr}
+  .trust strong{font-size:1.5rem}
+  .trust div{padding:16px 8px}
+  .rem-item{flex-direction:column;align-items:flex-start}
+  .rem-item>div:last-child{flex-direction:row!important;flex-wrap:wrap;align-items:flex-start!important}
+  .contact{padding:26px 18px;border-radius:22px}
+  .logo{font-size:1.1rem}
+  .bar .btn{padding:10px 16px}
+}
+@media (display-mode:standalone){.callbar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -474,6 +507,9 @@ function sendLoc(){
 }
 $('lWa').addEventListener('click',sendLoc);
 $('lSms').addEventListener('click',sendLoc);
+
+/* install as app + offline */
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 </script>
 </body>
 </html>

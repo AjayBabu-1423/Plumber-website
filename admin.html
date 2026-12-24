@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owner login – SRI DK ENTERPRISES</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f4fe;--surface:#fff;--ink:#191747;--muted:#5b5a85;--line:#dcd8f3;--navy:#1e2a78;--accent:#6a5be0;--soft:#ece8fd}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1030;--surface:#191c4a;--ink:#ecebfb;--muted:#a7a9d6;--line:#2c3068;--accent:#a99af7;--soft:#2a2d6e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Figtree,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:1.15rem}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+#login,#recovery{max-width:380px;margin:50px auto;display:grid;gap:12px}
+label{display:grid;gap:6px;font-weight:600}
+input{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+button{font:600 .95rem Figtree,system-ui,sans-serif;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line);color:inherit}
+header button.ghost{border-color:rgba(255,255,255,.4)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input{max-width:300px}
+.count{color:var(--muted)}
+.wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;background:var(--surface);min-width:640px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td a{color:var(--accent);font-weight:600}
+.msg{color:#c0392b;min-height:1.4em}
+.back{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 16px;font-weight:600;font-size:.95rem;white-space:nowrap}
+.back:hover{background:rgba(255,255,255,.12)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><b>SRI DK ENTERPRISES – Owner area</b><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="back" href="index.html">← Customer view</a><span id="who"></span> <button class="ghost hide" id="out">Log out</button></span></header>
+<main>
+  <form id="login" class="box">
+    <h2 style="margin:0">Owner login</h2>
+    <label>Email<input id="em" type="email" autocomplete="username" required></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Log in</button>
+    <button type="button" class="ghost" id="forgot">Forgot password?</button>
+    <div class="msg" id="lmsg" role="alert"></div>
+  </form>
+
+  <form id="recovery" class="box hide">
+    <h2 style="margin:0">Set a new password</h2>
+    <label>New password<input id="newPw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Confirm new password<input id="confirmPw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button type="submit">Update password</button>
+    <div class="msg" id="rmsg" role="alert"></div>
+  </form>
+
+  <section id="app" class="hide">
+    <div class="tabs" id="tabs"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search name, phone, device…">
+      <button class="ghost" id="reload">Refresh</button>
+      <button class="ghost" id="csv">Download CSV</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script>
+var SUPABASE_URL='https://osynhemxtwdlubjytram.supabase.co';
+var SUPABASE_KEY='sb_publishable_x7TqfV4HNqUUSoZvBtFN6g_UuOXSROj';
+var db=null;
+function $(i){return document.getElementById(i)}
+function last10(p){var d=(p||'').replace(/\D/g,'');return d.length>=10?d.slice(-10):d}
+function fmt(t){if(!t)return '';var d=new Date(t);return isNaN(d)?String(t):d.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}
+function fmtDate(t){if(!t)return '';var d=new Date(t+'T00:00:00');return isNaN(d)?String(t):d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function link(href,text){var a=document.createElement('a');a.href=href;a.textContent=text;a.target=href.indexOf('http')===0?'_blank':'_self';a.rel='noopener';return a}
+function phoneCell(p){if(!p)return '';var f=document.createDocumentFragment();f.append(link('tel:+91'+last10(p),p),' ',link('https://wa.me/91'+last10(p),'WhatsApp'));return f}
+
+var DATA={bookings:[],quote_requests:[],reminders:[],location_shares:[]};
+var TABS={
+  customers:{label:'Customers',cols:[['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Bookings',r=>r.b],['Quote requests',r=>r.q],['Reminders',r=>r.r],['Locations shared',r=>r.l],['Last activity',r=>fmt(r.last)]]},
+  bookings:{label:'Bookings',cols:[['Booked',r=>fmt(r.created_at)],['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Service',r=>r.service],['Visit date',r=>fmtDate(r.visit_date)],['Time',r=>r.time_slot],['Address',r=>r.address],['Notes',r=>r.notes],['Status',r=>statusCell(r)]]},
+  quote_requests:{label:'Quote requests',cols:[['Received',r=>fmt(r.created_at)],['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Need',r=>r.need],['Details',r=>r.details]]},
+  reminders:{label:'Reminders',cols:[['Saved',r=>fmt(r.created_at)],['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Device',r=>r.device],['What',r=>r.reminder_type],['Last done',r=>fmtDate(r.last_done)],['Next due',r=>fmtDate(r.next_due)],['Every (months)',r=>r.repeat_months]]},
+  location_shares:{label:'Locations',cols:[['Received',r=>fmt(r.created_at)],['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Need',r=>r.need],['Address',r=>r.address],['Map',r=>r.lat!=null&&r.lng!=null?link('https://www.google.com/maps?q='+r.lat+','+r.lng,'Open map'):'']]}
+};
+var cur='customers';
+
+function customers(){
+  var m={};
+  function add(rows,key){rows.forEach(function(r){
+    var k=last10(r.phone)||('n:'+(r.name||'?'));var c=m[k]||(m[k]={name:'',phone:'',b:0,q:0,r:0,l:0,last:''});
+    if(r.name&&!c.name)c.name=r.name; if(r.phone&&!c.phone)c.phone=r.phone; c[key]++;
+    if(r.created_at>c.last)c.last=r.created_at;});}
+  add(DATA.bookings,'b');add(DATA.quote_requests,'q');add(DATA.reminders,'r');add(DATA.location_shares,'l');
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.last<b.last?1:-1});
+}
+function rows(){return cur==='customers'?customers():DATA[cur]}
+function text(v){if(v==null)return '';if(typeof v==='object')return v.tagName==='SELECT'?v.value:(v.textContent||'');return String(v)}
+function statusCell(r){var s=document.createElement('select');['new','confirmed','done','cancelled'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;if((r.status||'new')===v)o.selected=true;s.appendChild(o)});s.style.width='auto';s.onchange=async function(){var x=await db.from('bookings').update({status:s.value}).eq('id',r.id);if(x.error){alert('Could not update: '+x.error.message)}else{r.status=s.value}};return s}
+
+function render(){
+  var t=TABS[cur],q=$('q').value.trim().toLowerCase();
+  var list=rows().filter(function(r){return !q||t.cols.some(function(c){return text(c[1](r)).toLowerCase().indexOf(q)>-1})});
+  var th=$('thead');th.innerHTML='';var tr=document.createElement('tr');
+  t.cols.forEach(function(c){var e=document.createElement('th');e.textContent=c[0];tr.appendChild(e)});th.appendChild(tr);
+  var tb=$('tbody');tb.innerHTML='';
+  list.forEach(function(r){var row=document.createElement('tr');
+    t.cols.forEach(function(c){var td=document.createElement('td');var v=c[1](r);
+      if(v!=null&&typeof v==='object')td.appendChild(v);else td.textContent=v==null?'':v;row.appendChild(td)});
+    tb.appendChild(row)});
+  if(!list.length){var e=document.createElement('tr'),d=document.createElement('td');d.colSpan=t.cols.length;d.textContent='Nothing here yet.';e.appendChild(d);tb.appendChild(e)}
+  $('count').textContent=list.length+' shown';
+  Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.k===cur)});
+}
+function tabs(){var box=$('tabs');box.innerHTML='';
+  Object.keys(TABS).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=TABS[k].label;b.dataset.k=k;
+    b.onclick=function(){cur=k;render()};box.appendChild(b)});}
+
+async function load(){
+  var names=Object.keys(DATA);
+  for(var i=0;i<names.length;i++){
+    var r=await db.from(names[i]).select('*').order('created_at',{ascending:false}).limit(2000);
+    DATA[names[i]]=r.data||[];
+    if(r.error){alert('Could not load '+names[i]+': '+r.error.message);}
+  }
+  render();
+}
+function csv(){
+  var t=TABS[cur],out=[t.cols.map(function(c){return c[0]})];
+  rows().forEach(function(r){out.push(t.cols.map(function(c){return text(c[1](r))}))});
+  var s=out.map(function(a){return a.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv'}));a.download=cur+'.csv';a.click();
+}
+function show(user){
+  var on=!!user;
+  $('login').classList.toggle('hide',on);$('recovery').classList.add('hide');
+  $('app').classList.toggle('hide',!on);$('out').classList.toggle('hide',!on);
+  $('who').textContent=on?user.email:'';
+  if(on){tabs();load()}
+}
+function showRecovery(){
+  $('login').classList.add('hide');$('app').classList.add('hide');
+  $('recovery').classList.remove('hide');$('out').classList.add('hide');$('who').textContent='';
+}
+(async function init(){
+  if(SUPABASE_URL.indexOf('YOUR_')===0){$('lmsg').textContent='Add your Supabase URL and key in admin.html first.';return}
+  try{Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token/.test(k))localStorage.removeItem(k)})}catch(e){}
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true}});
+  var recoveryMode=false;
+  db.auth.onAuthStateChange(function(event){
+    if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showRecovery();}
+  });
+  var s=await db.auth.getSession();
+  if(!recoveryMode)show(s.data.session&&s.data.session.user);
+
+  $('login').addEventListener('submit',async function(e){
+    e.preventDefault();$('lmsg').textContent='';
+    var r=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+    if(r.error){$('lmsg').textContent=r.error.message;return}show(r.data.user);
+  });
+
+  $('forgot').addEventListener('click',async function(){
+    $('lmsg').textContent='';
+    var email=$('em').value.trim();
+    if(!email){$('lmsg').textContent='Enter your owner email first, then click Forgot password.';return;}
+    var redirectTo=window.location.origin+window.location.pathname;
+    var result=await db.auth.resetPasswordForEmail(email,{redirectTo:redirectTo});
+    if(result.error){$('lmsg').textContent='Could not send reset email: '+result.error.message;return;}
+    $('lmsg').textContent='If this email is registered, a password reset link has been sent. Check your inbox and spam folder.';
+  });
+
+  $('recovery').addEventListener('submit',async function(e){
+    e.preventDefault();$('rmsg').textContent='';
+    var password=$('newPw').value;
+    if(password!==$('confirmPw').value){$('rmsg').textContent='The passwords do not match.';return;}
+    if(password.length<8){$('rmsg').textContent='Use at least 8 characters.';return;}
+    var result=await db.auth.updateUser({password:password});
+    if(result.error){$('rmsg').textContent='Could not update password: '+result.error.message;return;}
+    await db.auth.signOut();
+    $('newPw').value='';$('confirmPw').value='';$('recovery').classList.add('hide');$('login').classList.remove('hide');
+    $('lmsg').textContent='Password updated successfully. Log in with your new password.';
+  });
+
+  $('out').onclick=async function(){await db.auth.signOut();show(null)};
+  $('q').addEventListener('input',render);$('reload').onclick=load;$('csv').onclick=csv;
+})();
+</script>
+</body>
+</html>

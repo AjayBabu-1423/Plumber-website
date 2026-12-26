@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owner login – SRI DK ENTERPRISES</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f4fe;--surface:#fff;--ink:#191747;--muted:#5b5a85;--line:#dcd8f3;--navy:#1e2a78;--accent:#6a5be0;--soft:#ece8fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Figtree,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:1.15rem}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+#login,#recovery{max-width:380px;margin:50px auto;display:grid;gap:12px}
+label{display:grid;gap:6px;font-weight:600}
+input{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+button{font:600 .95rem Figtree,system-ui,sans-serif;padding:10px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line);color:inherit}
+header button.ghost{border-color:rgba(255,255,255,.4)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools input{max-width:300px}
+.count{color:var(--muted)}
+.wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;background:var(--surface);min-width:640px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td a{color:var(--accent);font-weight:600}
+.msg{color:#c0392b;min-height:1.4em}
+.back{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 16px;font-weight:600;font-size:.95rem;white-space:nowrap}
+.back:hover{background:rgba(255,255,255,.12)}
+.hide{display:none!important}
+#edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+#edit h3,#edit .full{grid-column:1/-1;margin:0}
+select,textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+td img{width:70px;height:55px;object-fit:contain;background:#fff}
+/* same theme as the customer page */
+:root{color-scheme:light;--bg:#f3f8ff;--surface:#fff;--ink:#0b1a30;--muted:#4d5b73;--line:#dbe6f5;--navy:#0b1a30;--accent:#0b63ce;--soft:#e8f2ff}
+header{background:radial-gradient(500px 200px at 0 0,rgba(255,180,0,.35),transparent 70%),radial-gradient(700px 260px at 100% 0,rgba(11,99,206,.6),transparent 70%),#0b1a30;border-bottom:4px solid #ffb400}
+.box{box-shadow:0 14px 36px rgba(11,40,90,.12)}
+#login,#recovery,#edit,#imp{background:linear-gradient(135deg,#0b1a30,#1d3f7c);color:#fff;border:0}
+#login input,#recovery input,#edit input,#edit select,#edit textarea,#imp input{background:#fff;color:#0b1a30;border-color:transparent}
+button{background:linear-gradient(135deg,#ffd65a,#f5a800);color:#0b1a30}
+button.ghost{background:transparent;color:inherit}
+#login .ghost,#recovery .ghost,#edit .ghost,#imp .ghost{border-color:rgba(255,255,255,.45)}
+#login .msg,#recovery .msg{color:#ffd0c8}
+.tabs button{background:#fff;color:#0b1a30;border:1px solid var(--line)}
+.tabs button.on{background:#0b63ce;color:#fff;border-color:#0b63ce}
+th{background:#0b1a30;color:#ffc22e}
+tbody tr:nth-child(even){background:#f7faff}
+.wrap{box-shadow:0 14px 36px rgba(11,40,90,.1)}
+</style>
+</head>
+<body>
+<header><b>SRI DK ENTERPRISES – Owner area</b><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="back" href="index.html">← Customer view</a><span id="who"></span> <button class="ghost hide" id="out">Log out</button></span></header>
+<main>
+  <form id="login" class="box">
+    <h2 style="margin:0">Owner login</h2>
+    <label>Email<input id="em" type="email" autocomplete="username" required></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Log in</button>
+    <button type="button" class="ghost" id="forgot">Forgot password?</button>
+    <div class="msg" id="lmsg" role="alert"></div>
+  </form>
+
+  <form id="recovery" class="box hide">
+    <h2 style="margin:0">Set a new password</h2>
+    <label>New password<input id="newPw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Confirm new password<input id="confirmPw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button type="submit">Update password</button>
+    <div class="msg" id="rmsg" role="alert"></div>
+  </form>
+
+  <section id="app" class="hide">
+    <div class="tabs" id="tabs"></div>
+    <form id="edit" class="box hide"></form>
+    <div id="imp" class="box hide" style="margin-bottom:16px;display:grid;gap:12px">
+      <h3 style="margin:0">Upload file (Excel or CSV)</h3>
+      <button type="button" class="ghost" id="tpl" style="justify-self:start">Download sample file</button>
+      <label>Excel / CSV file<input id="impFile" type="file" accept=".xlsx,.xls,.csv"></label>
+      <label id="impPhotoBox">Product photos (optional, select all together)<input id="impPhotos" type="file" accept="image/*" multiple></label>
+      <button type="button" id="impGo" style="justify-self:start">Upload</button>
+      <div id="impMsg" role="status"></div>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search name, phone, device…">
+      <button class="ghost" id="reload">Refresh</button>
+      <span id="range" class="hide" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        Day <input type="date" id="day" style="width:auto">
+        Month <select id="dueMonth" style="width:auto"></select>
+        From <input type="date" id="from" style="width:auto"> to <input type="date" id="to" style="width:auto">
+        <button type="button" class="ghost" id="clear">Clear</button></span>
+      <select id="month" style="width:auto" aria-label="Month"></select>
+      <button class="ghost" id="csv">Download CSV</button>
+      <button class="ghost" id="xl">Download Excel (month-wise)</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+var SUPABASE_URL='https://osynhemxtwdlubjytram.supabase.co';
+var SUPABASE_KEY='sb_publishable_x7TqfV4HNqUUSoZvBtFN6g_UuOXSROj';
+var db=null;
+function $(i){return document.getElementById(i)}
+function last10(p){var d=(p||'').replace(/\D/g,'');return d.length>=10?d.slice(-10):d}
+function fmt(t){if(!t)return '';var d=new Date(t);return isNaN(d)?String(t):d.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}
+function fmtDate(t){if(!t)return '';var d=new Date(t+'T00:00:00');return isNaN(d)?String(t):d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function link(href,text){var a=document.createElement('a');a.href=href;a.textContent=text;a.target=href.indexOf('http')===0?'_blank':'_self';a.rel='noopener';return a}
+function phoneCell(p){if(!p)return '';var f=document.createDocumentFragment();f.append(link('tel:+91'+last10(p),p),' ',link('https://wa.me/91'+last10(p),'WhatsApp'));return f}
+
+var DATA={reminders:[],customer_details:[],owner_payments:[],shop_products:[]};
+var TABS={
+  due:{label:'Due',cols:[['Due date',r=>fmtDate(r.due)],['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Device',r=>r.device],['What',r=>r.reminder_type],['Action',r=>dueActions(r)]]},
+  customers:{label:'Customers',cols:[['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Reminders',r=>r.r],['Last activity',r=>fmt(r.last)]]},
+  reminders:{label:'Reminders',cols:[['Saved',r=>fmt(r.created_at)],['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Device',r=>r.device],['What',r=>r.reminder_type],['Last done',r=>fmtDate(r.last_done)],['Next due',r=>fmtDate(r.next_due)],['Every (months)',r=>r.repeat_months],['Address',r=>r.address],['Map',r=>r.lat!=null&&r.lng!=null?link('https://www.google.com/maps?q='+r.lat+','+r.lng,'Open map'):'']]},
+};
+var cur='due';
+var SERVICES=['Water purifier / RO','UPS / inverter / battery / solar','Electrical & plumbing','Water heater & solar','Kitchen chimney','Other'];
+// [column, label, type, required or options]
+var FORMS={
+  customer_details:{title:'customer',fields:[['name','Name','text',true],['phone','Mobile number','tel',true],['address','Address','textarea'],['service','Product / service','select',SERVICES],['service_date','Installed / last service','date'],['next_due','Next service due','date'],['notes','Notes','textarea']]},
+  owner_payments:{title:'payment',fields:[['name','Customer name','text',true],['phone','Mobile number','tel'],['purpose','Payment for','text'],['amount','Bill amount (₹)','number',true],['paid','Amount paid (₹)','number'],['mode','Payment mode','select',['Cash','UPI','Card','Bank transfer']],['paid_on','Date','date'],['notes','Notes','textarea']]},
+  shop_products:{title:'product',fields:[['name','Product name','text',true],['description','Description','textarea'],['price','Price (optional)','text'],['image','Photo','file']]}
+};
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function actions(r){var f=document.createElement('span');[['Edit',function(){openForm(r)}],['Delete',async function(){
+  if(!confirm('Delete '+r.name+'?'))return;var x=await db.from(cur).delete().eq('id',r.id);if(x.error)alert(x.error.message);else load()}]].forEach(function(a){
+  var b=document.createElement('button');b.type='button';b.className='ghost';b.textContent=a[0];b.onclick=a[1];f.append(b,' ')});return f}
+function photo(src){if(!src)return '';var i=document.createElement('img');i.src=src;i.alt='';return i}
+TABS.customer_details={label:'Customer details',cols:[['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['Address',r=>r.address],['Service',r=>r.service],['Last service',r=>fmtDate(r.service_date)],['Next due',r=>fmtDate(r.next_due)],['Notes',r=>r.notes],['',actions]]};
+TABS.owner_payments={label:'Payments',cols:[['Date',r=>fmtDate(r.paid_on)],['Name',r=>r.name],['Phone',r=>phoneCell(r.phone)],['For',r=>r.purpose],['Bill',r=>money(r.amount)],['Paid',r=>money(r.paid)],['Balance',r=>money(r.amount-r.paid)],['Mode',r=>r.mode],['Notes',r=>r.notes],['',actions]]};
+TABS.shop_products={label:'Products',cols:[['Photo',r=>photo(r.image)],['Name',r=>r.name],['Description',r=>r.description],['Price',r=>r.price],['',actions]]};
+
+function shrink(file){return new Promise(function(ok,no){var i=new Image();i.onload=function(){
+  var k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
+  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);ok(c.toDataURL('image/jpeg',.8))};
+  i.onerror=function(){no(new Error('This photo could not be read. Use a JPG or PNG.'))};i.src=URL.createObjectURL(file)})}
+
+var IMPORTS=['customer_details','shop_products'];
+function columns(){var c=FORMS[cur].fields.map(function(f){return f[0]});if(cur==='shop_products')c[c.indexOf('image')]='photo';return c}
+function toDate(v){
+  if(v===''||v==null)return null;
+  if(typeof v==='number')return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+  var t=String(v).trim(),m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/),y,mo,d;
+  if(m){y=+m[1];mo=+m[2];d=+m[3]}else{m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(!m)return false;d=+m[1];mo=+m[2];y=+m[3]}
+  var x=new Date(Date.UTC(y,mo-1,d));return x.getUTCMonth()===mo-1?x.toISOString().slice(0,10):false;
+}
+async function importFile(){
+  var key=cur,file=$('impFile').files[0],msg=$('impMsg');
+  if(!file){msg.textContent='Choose a file first.';return}
+  $('impGo').disabled=true;msg.textContent='Reading…';
+  try{
+    var book=/\.csv$/i.test(file.name)?XLSX.read(await file.text(),{type:'string',raw:true}):XLSX.read(await file.arrayBuffer());
+    var data=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{defval:''});
+    var photos={};Array.from($('impPhotos').files).forEach(function(f){photos[f.name.toLowerCase()]=f});
+    var good=[],bad=[],missing=0;
+    for(var i=0;i<data.length;i++){
+      var src={};Object.keys(data[i]).forEach(function(h){src[h.trim().toLowerCase()]=data[i][h]});
+      var row={},problem='';
+      for(var f of FORMS[key].fields){
+        if(f[0]==='image'){var n=String(src.photo||'').trim().toLowerCase();row.image=null;
+          if(n){if(photos[n])row.image=await shrink(photos[n]);else missing++}continue}
+        var v=src[f[0]];
+        if(f[2]==='date'){v=toDate(v);if(v===false)problem=f[0]+' is not a date'}
+        else v=String(v==null?'':v).trim()||null;
+        if(f[3]===true&&!v)problem=f[0]+' is empty';
+        row[f[0]]=v;
+      }
+      if(problem)bad.push('row '+(i+2)+': '+problem);else good.push(row);
+    }
+    var note=(bad.length?' Skipped '+bad.length+' ('+bad.slice(0,5).join('; ')+').':'')+(missing?' '+missing+' photo(s) not found.':'');
+    if(!good.length){msg.textContent='Nothing to upload. Check the column names against the sample file.'+note}
+    else if(confirm('Add '+good.length+' rows?'+note+'\nUploading the same file twice adds them twice.')){
+      var x=await db.from(key).insert(good);if(x.error)throw x.error;
+      msg.textContent='Added '+good.length+' rows.'+note;$('impFile').value='';$('impPhotos').value='';load();
+    }else msg.textContent='Cancelled.';
+  }catch(e){msg.textContent='Could not upload: '+e.message}
+  $('impGo').disabled=false;
+}
+function sample(){
+  var ex=cur==='shop_products'?['Sample product','Short description','₹0','photo1.jpg']:['Sample name','9000000000','Street, town','Water purifier / RO','25/12/2026','25/06/2027','Delete this row'];
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+columns().join(',')+'\n'+ex.map(function(v){return '"'+v+'"'}).join(',')],{type:'text/csv'}));a.download=cur+'-sample.csv';a.click();
+}
+function openForm(r){
+  if(!r){$('imp').classList.toggle('hide',IMPORTS.indexOf(cur)<0);$('impPhotoBox').classList.toggle('hide',cur!=='shop_products');$('impMsg').textContent='';$('impFile').value='';$('impPhotos').value=''}
+  var box=$('edit'),cfg=FORMS[cur],key=cur;box.innerHTML='';box.classList.toggle('hide',!cfg);if(!cfg)return;
+  var h=document.createElement('h3');h.textContent=(r?'Edit ':'Add ')+cfg.title;box.appendChild(h);
+  var els={};
+  cfg.fields.forEach(function(f){var l=document.createElement('label');l.textContent=f[1];
+    var e=document.createElement(f[2]==='select'||f[2]==='textarea'?f[2]:'input');
+    if(f[2]==='select')f[3].forEach(function(v){e.add(new Option(v,v))});else if(f[2]!=='textarea')e.type=f[2];
+    if(f[2]==='file')e.accept='image/*';if(f[2]==='number'){e.min=0;e.step='0.01'}
+    if(f[3]===true)e.required=true;
+    if(r&&f[2]!=='file'&&r[f[0]]!=null)e.value=r[f[0]];
+    l.appendChild(e);box.appendChild(l);els[f[0]]=e});
+  var bar=document.createElement('div');bar.className='full';
+  var save=document.createElement('button');save.textContent=r?'Save changes':'Add '+cfg.title;bar.appendChild(save);
+  if(r){var c=document.createElement('button');c.type='button';c.className='ghost';c.textContent='Cancel';c.onclick=function(){openForm()};bar.append(' ',c)}
+  box.appendChild(bar);
+  box.onsubmit=async function(ev){ev.preventDefault();save.disabled=true;
+    try{var row={};
+      for(var i=0;i<cfg.fields.length;i++){var f=cfg.fields[i],e=els[f[0]];
+        if(f[2]==='file'){if(e.files[0])row[f[0]]=await shrink(e.files[0])}
+        else if(f[2]==='number')row[f[0]]=Number(e.value||0);
+        else row[f[0]]=e.value.trim()||null}
+      var x=r?await db.from(key).update(row).eq('id',r.id):await db.from(key).insert(row);
+      if(x.error)throw x.error;openForm();load();
+    }catch(err){alert('Could not save: '+err.message);save.disabled=false}};
+  if(r)box.scrollIntoView();
+}
+
+function customers(){
+  var m={};
+  function add(rows,key){rows.forEach(function(r){
+    var k=last10(r.phone)||('n:'+(r.name||'?'));var c=m[k]||(m[k]={name:'',phone:'',b:0,q:0,r:0,l:0,last:''});
+    if(r.name&&!c.name)c.name=r.name; if(r.phone&&!c.phone)c.phone=r.phone; c[key]++;
+    if(r.created_at>c.last)c.last=r.created_at;});}
+  add(DATA.reminders,'r');
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.last<b.last?1:-1});
+}
+function rows(){return cur==='customers'?customers():cur==='due'?dueList():DATA[cur]}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+// due date = last done + repeat months
+function dueDate(r){if(r.last_done&&r.repeat_months){var d=new Date(r.last_done+'T00:00:00');d.setMonth(d.getMonth()+r.repeat_months);return iso(d)}return r.next_due||''}
+function dueList(){var w=new Date();w.setDate(w.getDate()+7);var from=$('from').value,to=$('to').value;var lim=to||(from?'9999':iso(w));
+  return DATA.reminders.map(function(r){return Object.assign({},r,{due:dueDate(r)})}).filter(function(r){return r.due&&r.due<=lim&&(!from||r.due>=from)}).sort(function(a,b){return a.due<b.due?-1:1})}
+function dueActions(r){var f=document.createElement('span');
+  var msg='Hello '+(r.name||'')+', this is SRI DK ENTERPRISES. Your '+r.device+' ('+r.reminder_type+') is due on '+fmtDate(r.due)+'. Reply to book a visit.';
+  var a=link('https://wa.me/91'+last10(r.phone)+'?text='+encodeURIComponent(msg),'Send WhatsApp');
+  var b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='Service done';
+  b.onclick=async function(){if(!confirm('Mark as done today for '+(r.name||r.phone)+'?'))return;
+    var x=await db.from('reminders').update({last_done:iso(new Date())}).eq('id',r.id).select();
+    if(x.error||!x.data.length)alert('Could not update. Run due-access.sql in Supabase. '+(x.error?x.error.message:''));else load()};
+  f.append(a,' ',b);return f}
+function text(v){if(v==null)return '';if(typeof v==='object')return v.tagName==='SELECT'?v.value:(v.textContent||'');return String(v)}
+
+var RANGED=['due','customer_details','owner_payments','shop_products'];
+// the date each record is filtered and grouped by
+function dayOf(r){
+  var v=cur==='due'?r.due:cur==='owner_payments'?(r.paid_on||r.created_at):cur==='customer_details'?(r.service_date||r.created_at):(r.created_at||r.last);
+  if(!v)return '';return v.length===10?v:iso(new Date(v));
+}
+function monthOf(r){return dayOf(r).slice(0,7)}
+function monthName(k){return k?new Date(k+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'}):'No date'}
+function monthKeys(list){var c={};list.forEach(function(r){var k=monthOf(r);c[k]=(c[k]||0)+1});return Object.keys(c).sort().reverse().map(function(k){return [k,c[k]]})}
+function inMonth(){var m=$('month').value,from=$('from').value,to=$('to').value;
+  if(cur!=='due'&&RANGED.indexOf(cur)>-1)return rows().filter(function(r){var d=dayOf(r);return (!from||d>=from)&&(!to||(d&&d<=to))});
+  return rows().filter(function(r){return cur==='due'||m==='all'||monthOf(r)===m})}
+function period(){if(RANGED.indexOf(cur)<0)return $('month').value==='all'?'all-months':$('month').value;
+  var f=$('from').value,t=$('to').value;return f||t?(f||'start')+'-to-'+(t||'latest'):'all'}
+function fillMonths(){
+  var box=$('month'),old=box.value;box.innerHTML='';box.add(new Option('All months','all'));
+  monthKeys(rows()).forEach(function(a){box.add(new Option(monthName(a[0])+' ('+a[1]+')',a[0]))});
+  box.value=old;if(box.selectedIndex<0)box.value='all';
+}
+function exportCols(){return TABS[cur].cols.filter(function(c){return c[0]&&c[0]!=='Photo'&&c[0]!=='Action'})}
+function values(r){return exportCols().map(function(c){return c[0]==='Phone'?String(r.phone||''):text(c[1](r))})}
+function excel(){
+  var list=inMonth();if(!list.length){alert('Nothing to download.');return}
+  var head=exportCols().map(function(c){return c[0]}),book=XLSX.utils.book_new();
+  monthKeys(list).forEach(function(a){
+    var data=list.filter(function(r){return monthOf(r)===a[0]}).map(values);
+    XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([head].concat(data)),monthName(a[0]).slice(0,31));
+  });
+  XLSX.writeFile(book,cur+'-'+period()+'.xlsx');
+}
+function render(){
+  var ranged=RANGED.indexOf(cur)>-1;$('range').classList.toggle('hide',!ranged);$('month').classList.toggle('hide',ranged);
+  fillMonths();
+  var t=TABS[cur],q=$('q').value.trim().toLowerCase();
+  var list=inMonth().filter(function(r){return !q||t.cols.some(function(c){return text(c[1](r)).toLowerCase().indexOf(q)>-1})});
+  var th=$('thead');th.innerHTML='';var tr=document.createElement('tr');
+  t.cols.forEach(function(c){var e=document.createElement('th');e.textContent=c[0];tr.appendChild(e)});th.appendChild(tr);
+  var tb=$('tbody');tb.innerHTML='';
+  list.forEach(function(r){var row=document.createElement('tr');
+    t.cols.forEach(function(c){var td=document.createElement('td');var v=c[1](r);
+      if(v!=null&&typeof v==='object')td.appendChild(v);else td.textContent=v==null?'':v;row.appendChild(td)});
+    tb.appendChild(row)});
+  if(!list.length){var e=document.createElement('tr'),d=document.createElement('td');d.colSpan=t.cols.length;d.textContent='Nothing here yet.';e.appendChild(d);tb.appendChild(e)}
+  $('count').textContent=list.length+' shown'+(cur==='owner_payments'?' · Received '+money(list.reduce(function(a,r){return a+Number(r.paid)},0))+' · Pending '+money(list.reduce(function(a,r){return a+(r.amount-r.paid)},0)):'');
+  Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.k===cur)});
+}
+function tabs(){var box=$('tabs');box.innerHTML='';
+  Object.keys(TABS).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=TABS[k].label;b.dataset.k=k;
+    b.onclick=function(){cur=k;$('month').value='all';['day','dueMonth','from','to'].forEach(function(i){$(i).value=''});openForm();render()};box.appendChild(b)});}
+
+async function load(){
+  var names=Object.keys(DATA);
+  for(var i=0;i<names.length;i++){
+    var r=await db.from(names[i]).select('*').order('created_at',{ascending:false}).limit(2000);
+    DATA[names[i]]=r.data||[];
+    if(r.error){alert('Could not load '+names[i]+': '+r.error.message);}
+  }
+  render();
+}
+function csv(){
+  var out=[exportCols().map(function(c){return c[0]})].concat(inMonth().map(values));
+  var t=out.map(function(a){return a.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=cur+'-'+period()+'.csv';a.click();
+}
+function show(user){
+  var on=!!user;
+  $('login').classList.toggle('hide',on);$('recovery').classList.add('hide');
+  $('app').classList.toggle('hide',!on);$('out').classList.toggle('hide',!on);
+  $('who').textContent=on?user.email:'';
+  if(on){tabs();openForm();load()}
+  else{Object.keys(DATA).forEach(function(k){DATA[k]=[]});$('tbody').innerHTML='';$('edit').innerHTML=''}
+}
+function showRecovery(){
+  $('login').classList.add('hide');$('app').classList.add('hide');
+  $('recovery').classList.remove('hide');$('out').classList.add('hide');$('who').textContent='';
+}
+(async function init(){
+  if(SUPABASE_URL.indexOf('YOUR_')===0){$('lmsg').textContent='Add your Supabase URL and key in admin.html first.';return}
+  try{Object.keys(localStorage).forEach(function(k){if(/^sb-.*-auth-token/.test(k))localStorage.removeItem(k)})}catch(e){}
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true}});
+  var recoveryMode=false;
+  db.auth.onAuthStateChange(function(event){
+    if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showRecovery();}
+  });
+  var s=await db.auth.getSession();
+  if(!recoveryMode)show(s.data.session&&s.data.session.user);
+
+  $('login').addEventListener('submit',async function(e){
+    e.preventDefault();$('lmsg').textContent='';
+    var r=await db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+    if(r.error){$('lmsg').textContent=r.error.message;return}show(r.data.user);
+  });
+
+  $('forgot').addEventListener('click',async function(){
+    $('lmsg').textContent='';
+    var email=$('em').value.trim();
+    if(!email){$('lmsg').textContent='Enter your owner email first, then click Forgot password.';return;}
+    var redirectTo=window.location.origin+window.location.pathname;
+    var result=await db.auth.resetPasswordForEmail(email,{redirectTo:redirectTo});
+    if(result.error){$('lmsg').textContent='Could not send reset email: '+result.error.message;return;}
+    $('lmsg').textContent='If this email is registered, a password reset link has been sent. Check your inbox and spam folder.';
+  });
+
+  $('recovery').addEventListener('submit',async function(e){
+    e.preventDefault();$('rmsg').textContent='';
+    var password=$('newPw').value;
+    if(password!==$('confirmPw').value){$('rmsg').textContent='The passwords do not match.';return;}
+    if(password.length<8){$('rmsg').textContent='Use at least 8 characters.';return;}
+    var result=await db.auth.updateUser({password:password});
+    if(result.error){$('rmsg').textContent='Could not update password: '+result.error.message;return;}
+    await db.auth.signOut();
+    $('newPw').value='';$('confirmPw').value='';$('recovery').classList.add('hide');$('login').classList.remove('hide');
+    $('lmsg').textContent='Password updated successfully. Log in with your new password.';
+  });
+
+  $('impGo').onclick=importFile;$('tpl').onclick=sample;
+  $('out').onclick=async function(){await db.auth.signOut();show(null)};
+  $('q').addEventListener('input',render);$('reload').onclick=load;$('csv').onclick=csv;$('xl').onclick=excel;$('month').onchange=render;
+  var sel=$('dueMonth');sel.add(new Option('Choose month',''));
+  for(var i=-36;i<=12;i++){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+i,1),k=iso(d).slice(0,7);sel.add(new Option(monthName(k),k))}
+  function pick(a,b){$('from').value=a;$('to').value=b;render()}
+  $('day').onchange=function(){sel.value='';pick(this.value,this.value)};
+  sel.onchange=function(){$('day').value='';var k=this.value;if(!k){pick('','');return}var p=k.split('-');pick(k+'-01',iso(new Date(+p[0],+p[1],0)))};
+  $('from').onchange=$('to').onchange=function(){$('day').value='';sel.value='';render()};
+  $('clear').onclick=function(){$('day').value='';sel.value='';pick('','')};
+})();
+</script>
+</body>
+</html>

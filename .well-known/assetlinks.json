@@ -1,0 +1,15 @@
+
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sridkenterprises.app",
+      "sha256_cert_fingerprints": [
+        "01:DB:2F:41:31:BF:BC:49:28:D7:F8:67:EF:3C:74:8A:0D:EA:D7:BB:1F:E2:D5:B9:97:F8:28:7A:7A:95:A2:F0"
+      ]
+    }
+  }
+]
